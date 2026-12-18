@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --radius: 0.25rem;
+  --background: oklch(98.5% 0.008 140);
+  --foreground: oklch(17% 0.01 150);
+  --card: oklch(99.5% 0.004 140);
+  --card-foreground: oklch(17% 0.01 150);
+  --primary: oklch(17% 0.01 150);
+  --primary-foreground: oklch(97% 0.02 150);
+  --secondary: oklch(93.5% 0.033 152);
+  --secondary-foreground: oklch(25% 0.02 150);
+  --muted: oklch(95.5% 0.02 150);
+  --muted-foreground: oklch(52% 0.02 150);
+  --accent: oklch(90% 0.05 155);
+  --accent-foreground: oklch(20% 0.02 150);
+  --mint: oklch(93% 0.04 152);
+  --mint-deep: oklch(72% 0.07 158);
+  --mint-ink: oklch(34% 0.05 155);
+  --border: oklch(89% 0.018 150);
+  --destructive: oklch(54% 0.2 27);
+  --font-display: "Jost", sans-serif;
+  --font-body: "Karla", sans-serif;
+  --font-script: "Parisienne", cursive;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-script {
+    font-family: var(--font-script);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--mint-ink);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Luancer & Co. — Recensioni Verificate",
+  "description": "Pagina recensioni verificate per luancerco.it con valutazione da 0 a 5 stelle, inserimento riservato ai clienti verificati, moderazione dei contenuti e dashboard di gestione.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

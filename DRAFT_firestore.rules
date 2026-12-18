@@ -1,0 +1,327 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'lucquixada@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidService(serviceName) {
+      return serviceName in [
+        'Sito Vetrina',
+        'E-commerce',
+        'Landing Page',
+        'Restyling',
+        'SEO Tecnica',
+        'Manutenzione',
+        'Consulenza QA Tester',
+        'App su misura'
+      ];
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'authorUid',
+        'authorName',
+        'authorRole',
+        'projectName',
+        'serviceType',
+        'rating',
+        'comment',
+        'inviteCode',
+        'status',
+        'moderationRisk',
+        'moderationFlags',
+        'moderationNote',
+        'ownerReply',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'authorUid',
+        'authorName',
+        'authorRole',
+        'projectName',
+        'serviceType',
+        'rating',
+        'comment',
+        'inviteCode',
+        'status',
+        'moderationRisk',
+        'moderationFlags',
+        'moderationNote',
+        'ownerReply',
+        'createdAt',
+        'updatedAt',
+        'moderatedAt',
+        'repliedAt'
+      ]) &&
+      data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 && data.authorUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+      data.authorRole is string && data.authorRole.size() <= 100 &&
+      data.projectName is string && data.projectName.size() >= 2 && data.projectName.size() <= 120 &&
+      isValidService(data.serviceType) &&
+      data.rating is int && data.rating >= 0 && data.rating <= 5 &&
+      data.comment is string && data.comment.size() >= 10 && data.comment.size() <= 2000 &&
+      data.inviteCode is string && data.inviteCode.size() >= 6 && data.inviteCode.size() <= 40 && data.inviteCode.matches('^[A-Z0-9_\\-]+$') &&
+      data.status in ['pending', 'approved', 'rejected'] &&
+      data.moderationRisk in ['low', 'medium', 'high'] &&
+      data.moderationFlags is list && data.moderationFlags.size() <= 10 &&
+      (data.moderationFlags.size() == 0 || (data.moderationFlags[0] is string && data.moderationFlags[0].size() <= 80)) &&
+      data.moderationNote is string && data.moderationNote.size() <= 500 &&
+      data.ownerReply is string && data.ownerReply.size() <= 1200 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      (!('moderatedAt' in data) || data.moderatedAt is timestamp) &&
+      (!('repliedAt' in data) || data.repliedAt is timestamp);
+    }
+
+    function isValidReviewMeta(data) {
+      return data.keys().hasAll(['authorUid', 'authorEmail', 'inviteCode', 'createdAt']) &&
+      data.keys().hasOnly(['authorUid', 'authorEmail', 'inviteCode', 'createdAt']) &&
+      data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 && data.authorUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.authorEmail is string && data.authorEmail.size() >= 3 && data.authorEmail.size() <= 160 &&
+      data.inviteCode is string && data.inviteCode.size() >= 6 && data.inviteCode.size() <= 40 && data.inviteCode.matches('^[A-Z0-9_\\-]+$') &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll([
+        'code',
+        'clientLabel',
+        'allowedEmail',
+        'projectName',
+        'serviceType',
+        'status',
+        'createdBy',
+        'usedByUid',
+        'reviewId',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'code',
+        'clientLabel',
+        'allowedEmail',
+        'projectName',
+        'serviceType',
+        'status',
+        'createdBy',
+        'usedByUid',
+        'reviewId',
+        'createdAt',
+        'updatedAt',
+        'usedAt'
+      ]) &&
+      data.code is string && data.code.size() >= 6 && data.code.size() <= 40 && data.code.matches('^[A-Z0-9_\\-]+$') &&
+      data.clientLabel is string && data.clientLabel.size() >= 2 && data.clientLabel.size() <= 100 &&
+      data.allowedEmail is string && data.allowedEmail.size() <= 160 &&
+      data.projectName is string && data.projectName.size() >= 2 && data.projectName.size() <= 120 &&
+      isValidService(data.serviceType) &&
+      data.status in ['active', 'used', 'revoked'] &&
+      data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 && data.createdBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.usedByUid is string && data.usedByUid.size() <= 128 &&
+      data.reviewId is string && data.reviewId.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      (!('usedAt' in data) || data.usedAt is timestamp);
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.role in ['owner', 'moderator'] &&
+      data.createdAt is timestamp;
+    }
+
+    // --- Collection: /reviews/{reviewId} ---
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (
+        existing().status == 'approved' ||
+        isAdmin() ||
+        (isSignedIn() && existing().authorUid == request.auth.uid)
+      );
+
+      allow list: if existing().status == 'approved' ||
+        isAdmin() ||
+        (isSignedIn() && existing().authorUid == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().moderationNote == '' &&
+        incoming().ownerReply == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !('moderatedAt' in incoming()) &&
+        !('repliedAt' in incoming()) &&
+        exists(/databases/$(database)/documents/invites/$(incoming().inviteCode)) &&
+        get(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.status == 'active' &&
+        (
+          get(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.allowedEmail == '' ||
+          get(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.allowedEmail == request.auth.token.email
+        ) &&
+        getAfter(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.status == 'used' &&
+        getAfter(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.reviewId == reviewId &&
+        getAfter(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.usedByUid == request.auth.uid &&
+        existsAfter(/databases/$(database)/documents/reviews/$(reviewId)/private/meta);
+
+      allow update: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        isAdmin() &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().inviteCode == existing().inviteCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'moderationNote',
+          'ownerReply',
+          'moderatedAt',
+          'repliedAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(reviewId) && isAdmin();
+
+      // --- Isolated PII Subcollection: /reviews/{reviewId}/private/meta ---
+      match /private/{metaId} {
+        allow get: if isValidId(reviewId) && metaId == 'meta' && (
+          isAdmin() ||
+          (isSignedIn() && existing().authorUid == request.auth.uid)
+        );
+
+        allow list: if false;
+
+        allow create: if isVerifiedUser() &&
+          isValidId(reviewId) &&
+          metaId == 'meta' &&
+          isValidReviewMeta(incoming()) &&
+          incoming().authorUid == request.auth.uid &&
+          incoming().authorEmail == request.auth.token.email &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/reviews/$(reviewId)) &&
+          getAfter(/databases/$(database)/documents/reviews/$(reviewId)).data.authorUid == request.auth.uid;
+
+        allow update, delete: if isValidId(reviewId) && metaId == 'meta' && isAdmin();
+      }
+    }
+
+    // --- Collection: /invites/{inviteCode} ---
+    match /invites/{inviteCode} {
+      allow get: if isValidId(inviteCode) && (
+        isAdmin() ||
+        (isVerifiedUser() && (
+          existing().allowedEmail == '' ||
+          existing().allowedEmail == request.auth.token.email
+        ))
+      );
+
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(inviteCode) &&
+        isValidInvite(incoming()) &&
+        incoming().code == inviteCode &&
+        incoming().status == 'active' &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().usedByUid == '' &&
+        incoming().reviewId == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !('usedAt' in incoming());
+
+      allow update: if isVerifiedUser() &&
+        isValidId(inviteCode) &&
+        isValidInvite(incoming()) &&
+        incoming().code == existing().code &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'clientLabel',
+              'allowedEmail',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            existing().status == 'active' &&
+            incoming().status == 'used' &&
+            (existing().allowedEmail == '' || existing().allowedEmail == request.auth.token.email) &&
+            incoming().usedByUid == request.auth.uid &&
+            incoming().usedAt == request.time &&
+            incoming().clientLabel == existing().clientLabel &&
+            incoming().allowedEmail == existing().allowedEmail &&
+            incoming().projectName == existing().projectName &&
+            incoming().serviceType == existing().serviceType &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'usedByUid',
+              'usedAt',
+              'reviewId',
+              'updatedAt'
+            ]) &&
+            existsAfter(/databases/$(database)/documents/reviews/$(incoming().reviewId)) &&
+            getAfter(/databases/$(database)/documents/reviews/$(incoming().reviewId)).data.authorUid == request.auth.uid &&
+            getAfter(/databases/$(database)/documents/reviews/$(incoming().reviewId)).data.inviteCode == inviteCode
+          )
+        );
+
+      allow delete: if isValidId(inviteCode) && isAdmin();
+    }
+
+    // --- Collection: /admins/{uid} ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (
+        isAdmin() ||
+        (isSignedIn() && request.auth.uid == uid)
+      );
+
+      allow list: if isAdmin();
+
+      allow create, update: if isValidId(uid) &&
+        isAdmin() &&
+        isValidAdmin(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}

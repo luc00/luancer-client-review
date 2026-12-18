@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Review",
+      "description": "Public-safe verified client review for Luancer & Co. with 0-5 star rating and moderation status.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "authorRole": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": [
+            "Showcase Website",
+            "E-commerce",
+            "Landing Page",
+            "Website Redesign",
+            "Technical SEO",
+            "Maintenance",
+            "QA Testing Consulting",
+            "Custom Web App",
+            "Sito Vetrina",
+            "Restyling",
+            "SEO Tecnica",
+            "Manutenzione",
+            "Consulenza QA Tester",
+            "App su misura"
+          ]
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 0 to 5 inclusive."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "moderationRisk": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "moderationFlags": {
+          "type": "array",
+          "description": "Automated pre-moderation flags (max 10 items)."
+        },
+        "moderationNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "ownerReply": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "moderatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "repliedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "authorRole",
+        "projectName",
+        "serviceType",
+        "rating",
+        "comment",
+        "inviteCode",
+        "status",
+        "moderationRisk",
+        "moderationFlags",
+        "moderationNote",
+        "ownerReply",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReviewPrivateMeta": {
+      "title": "ReviewPrivateMeta",
+      "description": "PII verification metadata isolated from public review documents.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorUid", "authorEmail", "inviteCode", "createdAt"]
+    },
+    "VerifiedInvite": {
+      "title": "VerifiedInvite",
+      "description": "Single-use verification invite issued by Luancer & Co. to real clients.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "clientLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "allowedEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": [
+            "Sito Vetrina",
+            "E-commerce",
+            "Landing Page",
+            "Restyling",
+            "SEO Tecnica",
+            "Manutenzione",
+            "Consulenza QA Tester",
+            "App su misura"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "used", "revoked"]
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "usedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reviewId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "usedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "clientLabel",
+        "allowedEmail",
+        "projectName",
+        "serviceType",
+        "status",
+        "createdBy",
+        "usedByUid",
+        "reviewId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized moderator or owner account.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "moderator"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Publicly readable only when status == 'approved'; pending/rejected visible to author or admin."
+    },
+    "/reviews/{reviewId}/private/{metaId}": {
+      "schema": { "$ref": "#/entities/ReviewPrivateMeta" },
+      "description": "Isolated PII metadata for verified reviews, readable only by review author or admin."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/VerifiedInvite" },
+      "description": "Verification codes generated by admins for real clients to submit a single review."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin and moderator role assignments."
+    }
+  }
+}
