@@ -20,6 +20,8 @@ function formatDateEn(date: Date | null): string {
   }).format(date);
 }
 
+const MASCOT_CUTOUT_SRC = '/assets/aistudio/mascotte_mint_cutout.png';
+
 export function PublicReviewsView({
   reviews,
   loading,
@@ -27,6 +29,7 @@ export function PublicReviewsView({
   onGoToSubmit,
 }: PublicReviewsViewProps) {
   const [selectedRating, setSelectedRating] = useState<number | 'all'>('all');
+  const [mascotFailed, setMascotFailed] = useState(false);
 
   const stats = useMemo(() => computeReviewStats(reviews), [reviews]);
 
@@ -40,8 +43,8 @@ export function PublicReviewsView({
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
-      {/* Minimal Header: Real Logo + 0-5 Summary + Primary Action */}
-      <section className="flex flex-col items-center text-center space-y-5 pb-8 border-b border-[var(--border)]">
+      {/* Minimal Header: Real Logo + 0-5 Summary + Primary Action + Mascot grounded on divider */}
+      <section className="relative flex flex-col items-center text-center space-y-5 pb-0 md:pb-8 border-b border-[var(--border)]">
         <LuancerLogo variant="crest" />
 
         <div className="space-y-2">
@@ -73,6 +76,16 @@ export function PublicReviewsView({
         >
           Leave a Review
         </button>
+
+        {!mascotFailed && (
+          <img
+            src={MASCOT_CUTOUT_SRC}
+            alt="Luancer & Co. mascot giving a thumbs up"
+            referrerPolicy="no-referrer"
+            onError={() => setMascotFailed(true)}
+            className="block w-36 md:w-44 h-auto select-none pointer-events-none mt-2 md:mt-0 md:absolute md:right-0 md:bottom-0"
+          />
+        )}
       </section>
 
       {/* Optional compact 0-5 filter strip only when reviews exist */}
@@ -154,9 +167,12 @@ export function PublicReviewsView({
           </button>
         </div>
       ) : (
-        <section aria-label="Reviews list" className="divide-y divide-[var(--border)]">
+        <section aria-label="Reviews list" className="space-y-4">
           {filteredReviews.map((review) => (
-            <article key={review.id} className="py-7 first:pt-0 space-y-3">
+            <article
+              key={review.id}
+              className="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 sm:p-6 space-y-3"
+            >
               <div className="flex items-center justify-between gap-4">
                 <StarRatingDisplay rating={review.rating} size="md" />
                 <span className="text-xs text-[var(--muted-foreground)] font-mono-tabular">
@@ -168,7 +184,7 @@ export function PublicReviewsView({
                 {review.comment}
               </p>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/70">
                 <span className="font-semibold text-[var(--foreground)]">
                   {review.authorName}
                 </span>

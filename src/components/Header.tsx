@@ -8,6 +8,7 @@ interface HeaderProps {
   onNavigate: (view: AppView) => void;
   user: User | null;
   authReady: boolean;
+  isAdmin: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
 }
@@ -17,6 +18,7 @@ export function Header({
   onNavigate,
   user,
   authReady,
+  isAdmin,
   onSignIn,
   onSignOut,
 }: HeaderProps) {
@@ -25,7 +27,9 @@ export function Header({
   const navItems: Array<{ id: AppView; label: string }> = [
     { id: 'public', label: 'Reviews' },
     { id: 'submit', label: 'Leave a Review' },
-    { id: 'dashboard', label: 'Dashboard' },
+    ...(authReady && user && isAdmin
+      ? [{ id: 'dashboard' as AppView, label: 'Dashboard' }]
+      : []),
   ];
 
   const handleNav = (view: AppView) => {

@@ -31,10 +31,20 @@ function getInitialInviteFromUrl(): string {
   return raw ? normalizeInviteCode(raw) : '';
 }
 
+function getInitialViewFromUrl(initialCode: string): AppView {
+  if (initialCode) return 'submit';
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('view')?.toLowerCase();
+  if (view === 'dashboard' || window.location.hash === '#dashboard') {
+    return 'dashboard';
+  }
+  return 'public';
+}
+
 function AppShell() {
   const [initialCode] = useState<string>(() => getInitialInviteFromUrl());
   const [activeView, setActiveView] = useState<AppView>(() =>
-    initialCode ? 'submit' : 'public',
+    getInitialViewFromUrl(initialCode),
   );
 
   const [user, setUser] = useState<User | null>(null);
@@ -143,6 +153,9 @@ function AppShell() {
   const handleSignOut = async () => {
     setAuthError(null);
     await signOut(auth);
+    if (activeView === 'dashboard') {
+      setActiveView('public');
+    }
   };
 
   return (
@@ -152,6 +165,7 @@ function AppShell() {
         onNavigate={setActiveView}
         user={user}
         authReady={authReady}
+        isAdmin={isAdmin}
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
       />
