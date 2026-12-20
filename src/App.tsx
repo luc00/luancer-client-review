@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -24,6 +24,7 @@ import { Header } from './components/Header';
 import { PublicReviewsView } from './components/PublicReviewsView';
 import { SubmitReviewView } from './components/SubmitReviewView';
 import { DashboardView } from './components/DashboardView';
+import { FEATURED_REVIEWS } from './data/featuredReviews';
 
 function getInitialInviteFromUrl(): string {
   const params = new URLSearchParams(window.location.search);
@@ -158,6 +159,18 @@ function AppShell() {
     }
   };
 
+  const publicReviews = useMemo(() => {
+    const merged = [...approvedReviews, ...FEATURED_REVIEWS];
+    const seen = new Set<string>();
+    return merged
+      .filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      })
+      .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+  }, [approvedReviews]);
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
       <Header
@@ -182,8 +195,8 @@ function AppShell() {
       <main className="flex-1">
         {activeView === 'public' && (
           <PublicReviewsView
-            reviews={approvedReviews}
-            loading={publicLoading}
+            reviews={publicReviews}
+            loading={publicLoading && approvedReviews.length === 0 && FEATURED_REVIEWS.length === 0}
             error={publicError}
             onGoToSubmit={() => setActiveView('submit')}
           />

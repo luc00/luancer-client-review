@@ -53,6 +53,7 @@ export interface ReviewRecord {
   moderationFlags: string[];
   moderationNote: string;
   ownerReply: string;
+  avatarUrl?: string;
   createdAt: Date | null;
   updatedAt: Date | null;
   moderatedAt?: Date | null;

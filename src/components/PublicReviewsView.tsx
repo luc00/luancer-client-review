@@ -20,6 +20,38 @@ function formatDateEn(date: Date | null): string {
   }).format(date);
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function ReviewAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!avatarUrl || failed) {
+    return (
+      <div
+        aria-hidden="true"
+        className="w-10 h-10 rounded-full bg-[var(--mint)] border border-[var(--border)] flex items-center justify-center text-xs font-semibold text-[var(--foreground)] shrink-0"
+      >
+        {getInitials(name)}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={avatarUrl}
+      alt={`${name} profile photo`}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="w-10 h-10 rounded-full object-cover object-center border border-[var(--border)] shrink-0 bg-[var(--muted)]"
+    />
+  );
+}
+
 const MASCOT_CUTOUT_SRC = '/assets/aistudio/mascotte_mint_cutout.png';
 
 export function PublicReviewsView({
@@ -171,34 +203,30 @@ export function PublicReviewsView({
           {filteredReviews.map((review) => (
             <article
               key={review.id}
-              className="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 sm:p-6 space-y-3"
+              className="bg-[var(--card)] border border-[var(--border)] rounded-md p-5 sm:p-6 space-y-4"
             >
               <div className="flex items-center justify-between gap-4">
-                <StarRatingDisplay rating={review.rating} size="md" />
-                <span className="text-xs text-[var(--muted-foreground)] font-mono-tabular">
+                <div className="flex items-center gap-3 min-w-0">
+                  <ReviewAvatar name={review.authorName} avatarUrl={review.avatarUrl} />
+                  <p className="text-sm font-semibold text-[var(--foreground)] truncate">
+                    {review.authorName}
+                  </p>
+                </div>
+                <span className="text-xs text-[var(--muted-foreground)] font-mono-tabular whitespace-nowrap shrink-0">
                   {formatDateEn(review.createdAt)}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <StarRatingDisplay rating={review.rating} size="md" />
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  {review.serviceType}
                 </span>
               </div>
 
               <p className="text-[15px] text-[var(--foreground)] leading-relaxed whitespace-pre-line">
                 {review.comment}
               </p>
-
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/70">
-                <span className="font-semibold text-[var(--foreground)]">
-                  {review.authorName}
-                </span>
-                {review.authorRole && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{review.authorRole}</span>
-                  </>
-                )}
-                <span aria-hidden="true">·</span>
-                <span>{review.projectName}</span>
-                <span aria-hidden="true">·</span>
-                <span>{review.serviceType}</span>
-              </div>
 
               {review.ownerReply && (
                 <div className="bg-[var(--mint)]/45 border border-[var(--border)] rounded-sm p-3.5 text-sm text-[var(--foreground)] space-y-1">
