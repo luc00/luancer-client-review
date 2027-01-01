@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -24,6 +24,7 @@ import { Header } from './components/Header';
 import { PublicReviewsView } from './components/PublicReviewsView';
 import { SubmitReviewView } from './components/SubmitReviewView';
 import { DashboardView } from './components/DashboardView';
+import { SplashScreen } from './components/SplashScreen';
 import { FEATURED_REVIEWS } from './data/featuredReviews';
 
 function getInitialInviteFromUrl(): string {
@@ -47,6 +48,10 @@ function AppShell() {
   const [activeView, setActiveView] = useState<AppView>(() =>
     getInitialViewFromUrl(initialCode),
   );
+  const [showSplash, setShowSplash] = useState(true);
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -173,6 +178,7 @@ function AppShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       <Header
         activeView={activeView}
         onNavigate={setActiveView}
